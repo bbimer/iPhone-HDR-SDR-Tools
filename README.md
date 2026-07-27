@@ -1,48 +1,59 @@
-# iPhone Pro Max HDR → SDR Tonemap Toolkit (Windows)
+# iPhone Pro Max HDR → SDR Tonemap Toolkit (Windows & FFmpeg) 📱🎬
 
-Инструмент для идеальной конвертации 4K60 HDR (Dolby Vision 8.4 / HLG / Rec.2020 10-bit) видео с **iPhone 15 Pro / 16 Pro Max** в сочный **Rec.709 SDR** без лагов, пересветов и потерь качества при монтаже на Windows (After Effects / Premiere Pro / DaVinci).
+> **Convert iPhone 15 Pro / 16 Pro Max 4K60 HDR (Dolby Vision 8.4 / HLG) to Rich Rec.709 SDR ProRes for Windows, After Effects, and Premiere Pro.**
+
+[![FFmpeg](https://img.shields.io/badge/FFmpeg-v8.1+-0078D7?logo=ffmpeg&logoColor=white)](https://ffmpeg.org)
+[![iPhone](https://img.shields.io/badge/iPhone-15_Pro_/_16_Pro_Max-000000?logo=apple&logoColor=white)](https://apple.com)
+[![After Effects](https://img.shields.io/badge/After_Effects-ProRes_422_LT-CC77FF?logo=adobeaftereffects&logoColor=white)](https://adobe.com)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
+---
+
+## 📌 Problem & Solution / Проблема и решение
+
+**The Problem:** iPhone 15 Pro / 16 Pro Max records video in 10-bit **Dolby Vision 8.4 / HLG / Rec.2020**. When imported into Windows video editors (After Effects, Premiere Pro, DaVinci) or players without color management, the footage appears **washed out, grey, overexposed, or blurry**.
+
+**The Solution:** This toolkit utilizes **FFmpeg with `libplacebo` (BT.2390 Tone Mapping + Perceptual Gamut Mapping)** to accurately map iPhone HDR highlights into standard Rec.709 SDR — matching Apple's P3 QuickTime display pipeline perfectly without blown-out skin tones or clipped skies.
+
+---
+
+## 🚀 Quick Start / Быстрый старт (Drag & Drop)
+
+### 1) FFmpeg Prerequisite
+Ensure `ffmpeg` is installed (recommended: **Gyan Full Build** with `libplacebo` support). If not in system PATH, place `ffmpeg.exe` directly in this directory alongside `.bat` files.
 
 > [!WARNING]
-> **Частый убийца качества до всякого монтажа: способ передачи файлов.**  
-> Если скидывать видео через провод/USB с настройкой «Автоматически» — iPhone сам перекодирует файлы в «совместимый» H.264 с ужасным кривым тонмапом!  
-> **Обязательно проверь на iPhone:** `Настройки` ➔ `Фото` ➔ `Перенос на Mac или ПК` ➔ выбери **`Оставить оригиналы`**.  
-> *Телеграм и обычные облака при передаче как «Видео» тоже безбожно пережимают цвета — скидывай строго как «Файл / Document»!*
+> **Quality Loss Trap (Transfers):**  
+> If transferring video via USB cable with iOS setting set to "Automatic", iPhone forces an ugly lossy H.264 convert.  
+> **On iPhone check:** `Settings` ➔ `Photos` ➔ `Transfer to Mac or PC` ➔ Select **`Keep Originals`**.  
+> *When using Telegram, send strictly as a "File / Document" to avoid color compression.*
+
+### 2) Drag & Drop Conversion
+1. Select your raw `.MOV` iPhone footage files.
+2. **Drag and drop them directly onto `tonemap_prores.bat`** (or `tonemap_hevc10.bat`).
+3. The command prompt will batch process your files and output `*_SDR709.mov` next to your originals.
+4. Import `*_SDR709.mov` into After Effects — footage will feature crisp colors, accurate skin tones, and **zero timeline lag at 60 FPS**.
 
 ---
 
-## 🚀 Быстрый старт (Инструкция за 3 шага)
+## 🛠 Script Profiles / Выбор профиля
 
-### Шаг 1: Проверка FFmpeg
-Убедись, что на ПК установлен `ffmpeg` (рекомендуется **Gyan Full Build** с поддержкой `libplacebo`). Если `ffmpeg` не добавлен в системный PATH, просто скопируй `ffmpeg.exe` прямо в эту папку рядом с `.bat` файлами.
-
-### Шаг 2: Перенос исходников с iPhone
-Переноси `.MOV` файлы с iPhone на ПК без пережатия (по кабелю с настройкой «Оставить оригиналы», через локальную сеть SMB, Google Диск или Telegram документом).
-
-### Шаг 3: Обработка (Drag & Drop)
-1. Выдели мышкой нужные `.MOV` видеофайлы с айфона.
-2. **Перетащи их мышкой (Drag & Drop) прямо на файл `tonemap_prores.bat`** (или `tonemap_hevc10.bat`).
-3. Откроется консоль, автоматически обработает клипы и рядом появится готовый файл `*_SDR709.mov`.
-4. Закидывай `*_SDR709.mov` в After Effects — картинка будет сочной, лица натуральными, а таймлайн будет летать в 60 FPS без лагов!
-
----
-
-## 🛠 Какой скрипт выбрать?
-
-- **`tonemap_prores.bat` (Рекомендуется для After Effects):**
-  Конвертирует в **ProRes 422 LT**. Файлы весят больше (~7 ГБ/мин на 4K60), но плавно и мгновенно скраббятся на таймлайне AE без нагрузок на GPU.
+- **`tonemap_prores.bat` (Recommended for Editing):**
+  Converts to **ProRes 422 LT (yuv422p10le)**. Smooth, CPU-native 60 FPS scrubbing in After Effects & Premiere Pro without GPU decoding bottlenecks.
   
-- **`tonemap_hevc10.bat` (Экономия места):**
-  Конвертирует в **HEVC 10-bit MP4**. Файлы в 10 раз меньше, но чуть сильнее нагружают процессор при монтаже.
+- **`tonemap_hevc10.bat` (Storage Optimization):**
+  Converts to **HEVC 10-bit MP4 (`-tag:v hvc1`)**. 10x smaller file sizes, ideal for archival or direct upload.
 
 ---
 
-## 🎨 Технические подробности тонмапа
+## 🎨 Technical Specifications
 
-Оба батника используют модуль **`libplacebo`** (алгоритм `BT.2390` + `perceptual gamut mapping`). Это точная математика тонового отображения — именно так Apple и QuickTime рендерят HDR в SDR без выжигания деталей в хайлайтах.
-
-*(Если в вашей сборке ffmpeg нет libplacebo, батник автоматически применит алгоритм `zscale + hable`).*
+- **Tone Mapping Algorithm:** `BT.2390` via `libplacebo`
+- **Gamut Mapping Mode:** Perceptual (`gamut_mode=perceptual`)
+- **Color Primaries:** Rec.2020 / HLG ➔ Rec.709 SDR
+- **Automatic Fallback:** Graceful fallback to `zscale + hable` if `libplacebo` is not built into your FFmpeg binary.
 
 ---
 
-## 📱 Плеер для просмотра исходников на Windows
-Используй плеер **mpv** (`mpv.io`) для просмотра исходников на Windows — он один из немногих плееров, который правильно тонмапит HDR из коробки без плагинов.
+## 🏷 Keywords & Topics (SEO)
+`iphone-hdr` `tonemapping` `hdr-to-sdr` `ffmpeg` `libplacebo` `bt2390` `prores` `after-effects` `premiere-pro` `dolby-vision` `hlg-to-rec709` `iphone15promax` `iphone16pro` `video-editing`
